@@ -593,6 +593,31 @@ suggests that future work could benefit from ordinal classification, label-distr
 learning, or expert-reviewed relabeling rather than treating all grades as unrelated
 categories [4].
 
+The comparison also highlights a generalization gap related to batch size. The strongest
+validation macro F1 was obtained with batch size 16, while several batch-size-64 runs achieved
+lower validation performance despite improved training throughput. One possible explanation is
+that smaller mini-batches introduce gradient noise that can act as implicit regularization,
+whereas larger batches may converge toward sharper minima and generalize less well when data
+are limited [16]. This interpretation is consistent with the small-scale medical-image
+setting, where visual variation and annotation ambiguity can make overfitting more likely.
+
+The focal-loss and weighted-sampler experiments also require cautious interpretation. Focal
+loss was introduced to focus learning on hard examples in dense object detection [17], and
+weighted sampling is often used to compensate for class imbalance. However, in this acne
+severity setting, the hard examples may include ambiguous or noisy labels, especially between
+adjacent grades. Over-emphasizing these examples may reduce performance on easier or majority
+classes, leading to a lower macro F1. Weighted sampling can also change the class distribution
+within mini-batches, which may interact with batch-normalization statistics and increase
+training instability [18].
+
+Label smoothing produced only limited benefit in this experiment. Although label smoothing can
+reduce over-confidence by replacing hard one-hot targets with softened targets, it may also
+introduce excessive regularization when the dataset is small or when the model already has
+difficulty separating adjacent classes [19]. In this project, label smoothing did not improve
+macro F1 over the simpler cross-entropy baseline. Overall, these results suggest that more
+complex loss or sampling strategies do not automatically improve small medical-image
+classification tasks; they must be validated empirically against a simple baseline.
+
 ### 4.3 Interpretation of the Agent Architecture
 
 The three lower-level Agents are best interpreted as specialist worker Agents, or sub-agents,
@@ -763,3 +788,12 @@ protection.
     International Conference on Machine Learning. 2019.
 15. He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. IEEE Conference
     on Computer Vision and Pattern Recognition. 2016.
+16. Keskar NS, Mudigere D, Nocedal J, Smelyanskiy M, Tang PTP. On large-batch training for
+    deep learning: generalization gap and sharp minima. International Conference on Learning
+    Representations. 2017.
+17. Lin TY, Goyal P, Girshick R, He K, Dollar P. Focal loss for dense object detection. IEEE
+    International Conference on Computer Vision. 2017.
+18. Ioffe S, Szegedy C. Batch normalization: accelerating deep network training by reducing
+    internal covariate shift. International Conference on Machine Learning. 2015.
+19. Muller R, Kornblith S, Hinton G. When does label smoothing help? Advances in Neural
+    Information Processing Systems. 2019.
